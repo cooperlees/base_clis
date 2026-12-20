@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "base_cli"
-version = "2025.9.29"
+version = "0.6.9"
 description = "A starting point for a base click cli"
 readme = "README.md"
 requires-python = ">=3.12"
