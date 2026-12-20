@@ -1,11 +1,17 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = [
+#     "click>=8.5",
+# ]
+# ///
 
 # pyre-strict
 
 import asyncio
 import logging
 import sys
-from typing import Any, Union
+from typing import Any
 
 import click
 
@@ -14,10 +20,10 @@ LOG: logging.Logger = logging.getLogger(__name__)
 
 
 def _handle_debug(
-    ctx: Union[click.core.Context, None],
-    param: Union[click.core.Option, click.core.Parameter, None],
-    debug: Union[bool, int, str],
-) -> Union[bool, int, str]:
+    ctx: click.Context | None,
+    param: click.Parameter | None,
+    debug: bool | int | str,
+) -> bool | int | str:
     """Turn on debugging if asked otherwise INFO default"""
     log_level = logging.DEBUG if debug else logging.INFO
     logging.basicConfig(
@@ -39,8 +45,9 @@ async def async_main(debug: bool) -> int:
     show_default=True,
     help="Turn on debug logging",
 )
+@click.version_option(__version__, "-V", "--version")
 @click.pass_context
-def main(ctx: click.core.Context, /, **kwargs: Any) -> None:
+def main(ctx: click.Context, /, **kwargs: Any) -> None:
     LOG.debug(f"Starting {sys.argv[0]}")
     ctx.exit(asyncio.run(async_main(**kwargs)))
 
