@@ -14,6 +14,11 @@ jobs:
   build:
     name: Running python ${{ matrix.python-version }} on ${{matrix.os}}
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: py
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
     strategy:
       matrix:
         python-version: ["3.13", "3.14"]
@@ -33,30 +38,28 @@ jobs:
     - name: Install uv
       uses: astral-sh/setup-uv@v7
 
-    - name: uv sync the project + install test deps
-      run: |
-        uv sync --locked --all-extras --dev --project py
-        uv pip install --system black coverage mypy ty
-        uv pip install --system -e py
+    - name: uv sync the project + locked dev deps
+      run: uv sync --locked
 
     - name: Run tests + show coverage
       run: |
-        uv run --project py coverage run py/src/tests.py
+        uv run coverage run src/tests.py
+        uv run coverage combine
         uv run coverage report --show-missing
 
     - name: Run as a PEP 723 uv script
       run: |
-        uv run --script py/src/base_cli/main.py --help
-        uv run --script py/src/base_cli/main.py --version
+        uv run --script src/base_cli/main.py --help
+        uv run --script src/base_cli/main.py --version
+
+    - name: Run as a module
+      run: uv run -m base_cli --version
 
     - name: Run mypy strict
-      run: |
-        uv run mypy --strict py/src/
+      run: uv run mypy --strict src/
 
-    - name: Run ty strict
-      run: |
-        uv run --project py ty check -v py/src/
+    - name: Run ty
+      run: uv run ty check src/
 
-    - name: Run black preview
-      run: |
-        uv run black --preview py/
+    - name: Check black preview formatting
+      run: uv run black --preview --check .

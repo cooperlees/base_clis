@@ -15,6 +15,12 @@ class TestCLI(unittest.TestCase):
     def test_debug_output(self) -> None:
         self.assertTrue(_handle_debug(None, None, True))
 
+    def test_main(self) -> None:
+        runner = CliRunner()
+        for args in ([], ["--debug"]):
+            result = runner.invoke(main, args)
+            self.assertEqual(0, result.exit_code, result.output)
+
     def test_help(self) -> None:
         runner = CliRunner()
         result = runner.invoke(main, ["--help"])
