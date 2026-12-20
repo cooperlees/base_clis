@@ -5,7 +5,7 @@ import unittest
 
 from click.testing import CliRunner
 
-from base_cli.main import _handle_debug, async_main, main
+from base_cli.main import __version__, _handle_debug, async_main, main
 
 
 class TestCLI(unittest.TestCase):
@@ -18,7 +18,15 @@ class TestCLI(unittest.TestCase):
     def test_help(self) -> None:
         runner = CliRunner()
         result = runner.invoke(main, ["--help"])
-        assert result.exit_code == 0
+        self.assertEqual(0, result.exit_code)
+        self.assertIn("--debug", result.output)
+
+    def test_version(self) -> None:
+        runner = CliRunner()
+        for flag in ("-V", "--version"):
+            result = runner.invoke(main, [flag])
+            self.assertEqual(0, result.exit_code)
+            self.assertIn(__version__, result.output)
 
 
 if __name__ == "__main__":  # pragma: no cover

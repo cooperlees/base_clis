@@ -44,6 +44,11 @@ jobs:
         uv run --project py coverage run py/src/tests.py
         uv run coverage report --show-missing
 
+    - name: Run as a PEP 723 uv script
+      run: |
+        uv run --script py/src/base_cli/main.py --help
+        uv run --script py/src/base_cli/main.py --version
+
     - name: Run mypy strict
       run: |
         uv run mypy --strict py/src/
